@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.ai-usage.DisplayMode">
+    <value nick="remaining" value="0"/>
+    <value nick="used" value="1"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.ai-usage.BarStyle">
+    <value nick="compact" value="0"/>
+    <value nick="detailed" value="1"/>
+  </enum>
+
+  <enum id="org.gnome.shell.extensions.ai-usage.PanelPosition">
+    <value nick="left" value="0"/>
+    <value nick="center" value="1"/>
+    <value nick="right" value="2"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.ai-usage" path="/org/gnome/shell/extensions/ai-usage/">
+    <key name="display-mode" type="s">
+      <choices>
+        <choice value="remaining"/>
+        <choice value="used"/>
+      </choices>
+      <default>'remaining'</default>
+      <summary>Usage percentage mode</summary>
+      <description>Whether to show remaining quota or used quota percentage.</description>
+    </key>
+
+    <key name="bar-style" type="s">
+      <choices>
+        <choice value="compact"/>
+        <choice value="detailed"/>
+      </choices>
+      <default>'compact'</default>
+      <summary>Top bar density</summary>
+      <description>Compact shows rings and percentages; detailed adds short window tags and reset countdowns.</description>
+    </key>
+
+    <key name="panel-position" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'right'</default>
+      <summary>Panel box position</summary>
+      <description>Which section of the top bar hosts the indicator.</description>
+    </key>
+
+    <key name="refresh-interval" type="i">
+      <range min="1" max="30"/>
+      <default>3</default>
+      <summary>Refresh interval in minutes</summary>
+      <description>How often to poll Claude and AGY usage in minutes.</description>
+    </key>
+
+    <key name="show-claude" type="b">
+      <default>true</default>
+      <summary>Show Claude usage</summary>
+      <description>Whether to poll and display Claude Code usage.</description>
+    </key>
+
+    <key name="show-agy" type="b">
+      <default>true</default>
+      <summary>Show Antigravity (AGY) usage</summary>
+      <description>Whether to poll and display Antigravity CLI usage.</description>
+    </key>
+
+    <key name="agy-binary-path" type="s">
+      <default>''</default>
+      <summary>Custom agy binary path</summary>
+      <description>Optional override path to the agy CLI executable. Leave empty to auto-detect.</description>
+    </key>
+
+    <key name="agy-panel-window" type="s">
+      <choices>
+        <choice value="5h"/>
+        <choice value="weekly"/>
+        <choice value="both"/>
+        <choice value="lowest"/>
+      </choices>
+      <default>'5h'</default>
+      <summary>AGY top bar window</summary>
+      <description>Which AGY quota window to show on the top bar: 5h, weekly, both, or lowest remaining.</description>
+    </key>
+
+    <key name="claude-panel-window" type="s">
+      <choices>
+        <choice value="both"/>
+        <choice value="5h"/>
+        <choice value="weekly"/>
+        <choice value="lowest"/>
+      </choices>
+      <default>'both'</default>
+      <summary>Claude top bar window</summary>
+      <description>Which Claude quota window to show on the top bar: both, 5h, weekly, or lowest remaining.</description>
+    </key>
+
+    <key name="show-agents" type="b">
+      <default>true</default>
+      <summary>Show running AI agents</summary>
+      <description>Detect and display running Claude and AGY agent sessions.</description>
+    </key>
+  </schema>
+</schemalist>

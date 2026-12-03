@@ -1,0 +1,16 @@
+{
+  "uuid": "ai-usage@abrar.dev",
+  "name": "AI Usage Monitor",
+  "description": "Unified top-bar usage monitor for Claude and Antigravity (AGY) models.",
+  "settings-schema": "org.gnome.shell.extensions.ai-usage",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 1,
+  "version-name": "1.0.0"
+}
