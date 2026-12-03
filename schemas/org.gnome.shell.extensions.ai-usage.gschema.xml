@@ -50,7 +50,7 @@
 
     <key name="refresh-interval" type="i">
       <range min="1" max="30"/>
-      <default>3</default>
+      <default>10</default>
       <summary>Refresh interval in minutes</summary>
       <description>How often to poll Claude and AGY usage in minutes.</description>
     </key>

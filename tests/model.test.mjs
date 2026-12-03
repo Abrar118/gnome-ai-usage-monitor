@@ -15,6 +15,9 @@ import {
     formatDurationSeconds,
     formatMemoryKb,
     parseAgentProcesses,
+    claudeUsagePayloadFromText,
+    claudeAssistantTextFromStreamJson,
+    claudeRetryDelaySeconds,
 } from '../lib/model.js';
 
 const SAMPLE_AGY_PAYLOAD = {
@@ -221,6 +224,7 @@ test('parseAgentProcesses detects claude and agy sessions, excludes agy usage, a
         '21000 12.4 1048576 125 Rl agy /home/user/.local/bin/agy --model neon',
         '21001 0.1 50000 1 S+ agy /home/user/.local/bin/agy usage --json',
         '21002 0.1 50000 1 S+ agy /home/user/.local/bin/agy -p /usage --output-format json',
+        '21003 0.0 44080 6110 S claude /home/user/.local/bin/claude --chrome-native-host',
         '22000 0.5 20000 600 S+ rg rg claude',
     ].join('\n');
 
@@ -248,3 +252,35 @@ test('parseAgentProcesses detects claude and agy sessions, excludes agy usage, a
     assert.equal(agents[1].isBusy, false);
     assert.equal(agents[1].uptimeLabel, '45m');
 });
+
+test('claude /usage text becomes usage windows, and 429 backoff delay is clamped', () => {
+    const text = [
+        'You are currently using your subscription to power your Claude Code usage',
+        '',
+        'Current session: 8% used · resets Dec 4 at 5:29am (Asia/Dhaka)',
+        'Current week (all models): 57% used · resets Dec 6 at 7:59pm (Asia/Dhaka)',
+        'Current week (Sonnet only): 12% used · resets Dec 6 at 8pm (Asia/Dhaka)',
+    ].join('\n');
+    const now = Date.parse('2026-12-03T18:52:00Z');
+    const payload = claudeUsagePayloadFromText(text, now);
+    assert.equal(payload.five_hour.resets_at, '2026-12-03T23:29:00.000Z'); // 5:29am +06
+    assert.equal(payload.seven_day.resets_at, '2026-12-06T13:59:00.000Z'); // 7:59pm +06
+
+    const usage = parseClaudeUsage(payload, {subscriptionType: 'max'});
+    assert.equal(usage.windows.length, 3);
+    assert.equal(usage.windows.find(w => w.tag === '5h').usedPct, 8);
+    assert.equal(usage.windows.find(w => w.tag === '7d').usedPct, 57);
+
+    assert.equal(claudeUsagePayloadFromText('Unknown command', now), null);
+    const stream = [
+        JSON.stringify({type: 'system'}),
+        JSON.stringify({type: 'assistant', message: {content: [{type: 'text', text: 'Current session: 1% used'}]}}),
+    ].join('\n');
+    assert.equal(claudeAssistantTextFromStreamJson(stream), 'Current session: 1% used');
+
+    assert.equal(claudeRetryDelaySeconds('120'), 120);
+    assert.equal(claudeRetryDelaySeconds(null), 300);
+    assert.equal(claudeRetryDelaySeconds('1'), 60);
+    assert.equal(claudeRetryDelaySeconds('99999'), 1800);
+}
+);
