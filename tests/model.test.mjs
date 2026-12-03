@@ -220,6 +220,7 @@ test('parseAgentProcesses detects claude and agy sessions, excludes agy usage, a
         '19020 1.8 359552 2700 Sl claude /home/user/.local/share/zed/external_agents/registry/claude-acp/v1/claude --output-format stream-json',
         '21000 12.4 1048576 125 Rl agy /home/user/.local/bin/agy --model neon',
         '21001 0.1 50000 1 S+ agy /home/user/.local/bin/agy usage --json',
+        '21002 0.1 50000 1 S+ agy /home/user/.local/bin/agy -p /usage --output-format json',
         '22000 0.5 20000 600 S+ rg rg claude',
     ].join('\n');
 
